@@ -1086,9 +1086,9 @@ check-aliasing: ## Fail if the strict-aliasing warning is not actually armed
 #
 # So ask the compiler instead of the flag list: compile a violation with the
 # real $(CFLAGS) and require the diagnostic. That reads the level the command
-# line resolves to, which no review of the spelling can do. The design is the
-# chron session's, and the measurements below are the chron, model and image
-# sessions' - reproduced here by this gate passing, not re-derived.
+# line resolves to, which no review of the spelling can do. The design is
+# chron's, and the measurements below are chron's, model's and image's -
+# reproduced here by this gate passing, not re-derived.
 #
 # ---- Do not simplify the probe. Its shape is what makes it discriminating.
 #
@@ -1415,7 +1415,7 @@ UBSAN_CHECKS := undefined,float-cast-overflow
 # assumptions are inert at -O0 and live at -O2, so a UB gate should run at the
 # level that ships. That is true about the *optimiser* and says nothing about
 # what the *sanitizer sees*, and the two weld into one sentence very easily.
-# The text session made that argument, measured it, and withdrew it; model
+# Work on text made that argument, measured it, and withdrew it; model
 # re-measured on its own ASAN_CFLAGS rather than copying the table, one defect
 # per program so that halting at the first finding cannot hide a later one:
 #
