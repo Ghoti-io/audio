@@ -1227,10 +1227,9 @@ std::vector<int16_t> DecodeAll(GAUD_Track * track, size_t block = 97) {
 }
 
 TEST(Mp3Decode, EveryFixtureDecodesTheFrameCountItStated) {
-  /* The first trap planning/audio.md section 12 names, asserted without
-   * any reference: a decoder that returns silence, or stops early, or
-   * runs long, produces the wrong number of frames - and the loader has
-   * already said what the right number is. `make check-mpeg` compares the
+  /* Asserted without any reference: a decoder that returns silence, or
+   * stops early, or runs long, produces the wrong number of frames - and
+   * the loader has already said what the right number is. `make check-mpeg` compares the
    * samples; this compares the count, and it runs on a machine with no
    * container. */
   for (const auto & one : fixtures) {
