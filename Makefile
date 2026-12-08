@@ -6,7 +6,7 @@ PROJECT := audio
 BUILD ?= release
 # The version of this library. MINOR_VERSION carries the minor and the patch as
 # one dotted string; the two are split out below for the places that need three
-# separate integers. See CONVENTIONS.md section 4.
+# separate integers.
 MAJOR_VERSION := 0
 MINOR_VERSION := 0.0
 VERSION_MINOR_ONLY := $(word 1,$(subst ., ,$(MINOR_VERSION)))
@@ -66,7 +66,8 @@ endif
 BASE_NAME := lib$(SUITE)-$(PROJECT)$(BRANCH).so
 # The symbol namespace token, from BRANCH, so that the token inside every
 # exported symbol is the same one that names the .pc file, the install directory
-# and the shared library. See CONVENTIONS.md section 4.
+# and the shared library, so that two versions loaded into one process keep
+# their symbols apart.
 LIBVER_SYMBOL := $(shell echo "ghotiio_$(PROJECT)$(BRANCH)" | sed 's/[.-]/_/g')
 
 BASE_NAME_PREFIX := lib$(SUITE)-$(PROJECT)$(BRANCH)
@@ -171,10 +172,10 @@ endif
 # Installation prefix
 #
 # Defaults to the system location chosen above. Override it to install
-# somewhere else - the suite's bootstrap installs every library into a local
+# somewhere else - the suite's install.sh installs every library into a local
 # prefix so that each build resolves its dependencies through pkg-config,
 # exactly as a consumer would, rather than through a second code path that
-# only in-tree builds exercise. See CONVENTIONS.md section 1.
+# only in-tree builds exercise, and so silently rots.
 #
 #     make install PREFIX=/path/to/prefix
 # ---------------------------------------------------------------------------
@@ -253,7 +254,7 @@ CC := cc
 #
 # Building the debug tree needs one flag, because BRANCH becomes `-debug` and
 # CUTIL_PC is derived from it, so pkg-config is asked for a ghoti.io-cutil-debug
-# that only a whole-suite debug bootstrap installs. Override the name and a
+# that only the whole suite installed with BUILD=debug provides. Override the name and a
 # debug build runs against the ordinary release prefix:
 #
 #   make BUILD=debug CUTIL_PC=ghoti.io-cutil-$(MAJOR_VERSION) test
@@ -344,7 +345,7 @@ CUTIL_LIBS := $(shell PKG_CONFIG_PATH=$(PKG_CONFIG_LOOKUP_PATH) pkg-config --lib
 # resolution path to fall back to, so this is a hard error naming the fix.
 ifeq ($(strip $(CUTIL_CFLAGS)),)
 ifndef SKIP_DEP_CHECK
-$(error ghoti.io-cutil was not found by pkg-config. Run ./bootstrap.sh at the root of the workspace - two levels up, the directory holding libs/ - to build and install the suite into a local prefix, then pass the same PREFIX here - or point PKG_CONFIG_PATH at the directory holding its .pc file. There is deliberately no sibling-checkout fallback: a second resolution path that only in-tree builds exercise is one that silently rots.)
+$(error ghoti.io-cutil was not found by pkg-config. Install it - the suite's install.sh (https://github.com/Ghoti-io/suite) builds and installs every library in dependency order - and pass the same PREFIX here, or point PKG_CONFIG_PATH at the directory holding its .pc file. There is deliberately no sibling-checkout fallback: a second resolution path that only in-tree builds exercise is one that silently rots.)
 endif
 endif
 INCLUDE += $(CUTIL_CFLAGS)
@@ -366,7 +367,7 @@ INCLUDE += $(CUTIL_CFLAGS)
 # --as-needed had already kept it out of the shared object's DT_NEEDED. The real
 # cost was one line: `Requires: ghoti.io-compress` in the .pc, which makes it a
 # hard BUILD-time requirement for anything that so much as compiles against this
-# library. planning/audio.md 9 records the decision and that measurement.
+# library.
 #
 # The commit that adds the first real caller adds the detection, the link, a
 # -DGAUD_HAVE_COMPRESS=1 and the capability accessor together, in the shape the
@@ -385,8 +386,8 @@ INCLUDE += $(CUTIL_CFLAGS)
 # could write covers as much. On the writing side it is mandatory in practice
 # rather than in the specification - RFC 9639 allows an all-zero signature, and
 # a file carrying one makes `flac -t` print that it cannot verify, which would
-# leave the plan's strongest gate (planning/audio.md 12, class 1) measuring
-# nothing.
+# leave this library's strongest gate - decode, encode, then `flac -t` -
+# measuring nothing.
 #
 # The alternative was a private MD5 in this library, and it was rejected: the
 # suite has a security library precisely so that nobody writes a second one,
@@ -399,14 +400,14 @@ SECURITY_CFLAGS := $(shell PKG_CONFIG_PATH=$(PKG_CONFIG_LOOKUP_PATH) pkg-config 
 SECURITY_LIBS := $(shell PKG_CONFIG_PATH=$(PKG_CONFIG_LOOKUP_PATH) pkg-config --libs $(SECURITY_PC) 2>/dev/null)
 ifeq ($(strip $(SECURITY_CFLAGS)),)
 ifndef SKIP_DEP_CHECK
-$(error ghoti.io-security was not found by pkg-config. Run ./bootstrap.sh at the root of the workspace - two levels up, the directory holding libs/ - to build and install the suite into a local prefix, then pass the same PREFIX here - or point PKG_CONFIG_PATH at the directory holding its .pc file. There is deliberately no sibling-checkout fallback, for the reason cutil's error above gives.)
+$(error ghoti.io-security was not found by pkg-config. Install it - the suite's install.sh (https://github.com/Ghoti-io/suite) builds and installs every library in dependency order - and pass the same PREFIX here, or point PKG_CONFIG_PATH at the directory holding its .pc file. There is deliberately no sibling-checkout fallback, for the reason cutil's error above gives.)
 endif
 endif
 INCLUDE += $(SECURITY_CFLAGS)
 
 # ghoti.io-image, OPTIONALLY, and only to validate embedded cover art. This is
-# the one dependency whose absence is not an error: planning/audio.md 11.4
-# decided it, and `?image` in suite/libraries.txt is the same statement.
+# the one dependency whose absence is not an error, by design; `?image` in
+# suite/libraries.txt is the same statement.
 #
 # FLAC is the only carrier of the three that states a picture's dimensions -
 # RFC 9639's PICTURE block gives width, height, depth and palette size, any of
@@ -558,8 +559,8 @@ LIBVER_GEN := $(GEN_DIR)/ghoti.io/$(PROJECT)/libver_gen.h
 #
 # This was inherited. `archive`, the Makefile this was copied from, has it on
 # the release rule alone, so `make test-asan` there fails on a clean tree.
-# CONVENTIONS.md section 12 warns that copying a Makefile copies its defects;
-# this is that, caught by building the ASan tree before anything else.
+# Copying a Makefile copies its defects too; this is that, caught by
+# building the ASan tree before anything else.
 
 # libver_gen.h is regenerated on every build and rewritten only when its content
 # changes, so a variable given on the command line - make MAJOR_VERSION=2, or
@@ -577,7 +578,7 @@ $(LIBVER_GEN): force-libver
 	fi
 	@mkdir -p $(@D)
 	@printf '%s\n' \
-		'// Generated by the Makefile. Do not edit; see CONVENTIONS.md section 4.' \
+		'// Generated by the Makefile on every build. Do not edit.' \
 		'#ifndef GHOTI_IO_GAUD_LIBVER_GEN_H' \
 		'#define GHOTI_IO_GAUD_LIBVER_GEN_H' \
 		'' \
@@ -887,7 +888,7 @@ check-writer: $(DUMP_PROBE) $(WRITE_PROBE)
 # The out-of-tree codec
 ####################################################################
 #
-# planning/audio.md 11.2, obligation 2. The codec SDK is public, and the
+# The codec SDK is public API for third-party codecs, and the
 # only thing that tells a genuinely open interface from one that merely
 # looks open is a codec built the way an outside one would be - against the
 # INSTALLED headers, with no sight of src/ and no internal header.
@@ -931,9 +932,9 @@ check-outoftree: $(APP_DIR)/$(TARGET)
 # The cross-architecture golden gate
 ####################################################################
 #
-# planning/audio.md 11.1 promises byte-identical samples on every platform.
+# This library promises byte-identical samples on every platform.
 # On one machine that promise is unfalsifiable, so this builds the library
-# for big-endian targets in the workspace's cross container and requires the
+# for big-endian targets in a cross-compiling container and requires the
 # corpus to decode to the same values.
 #
 # **This earns its place in phase 1 rather than waiting for the fixed-point
@@ -959,7 +960,7 @@ check-golden: $(DUMP_PROBE)
 ####################################################################
 
 mpeg-coverage: ## Which arms of the MPEG audio decoder the corpus reaches
-# As flac-coverage, and for the reason planning/audio.md 11.14 gives: a
+# As flac-coverage, and for the same reason: a
 # differential says our decode matches the references and says nothing
 # about how much of the decoder ran. Not in TEST_GATES and not pass/fail.
 mpeg-coverage:
@@ -977,9 +978,6 @@ flac-coverage: ## Which arms of the FLAC frame decoder the corpus reaches
 # instrumented one - the counters are behind GAUD_FLAC_TRACE and compile to
 # nothing without it, but an object file that happened to carry them would
 # be a library that writes to stderr on exit.
-#
-# The figures this last produced, and what each fixture was added to reach,
-# are in notes/audio/flac-coverage.md in the workspace.
 flac-coverage:
 	@rm -rf build/flac-coverage && mkdir -p build/flac-coverage
 # The rpath, which an ordinary probe gets from the examples rule: without
@@ -1189,7 +1187,7 @@ ifeq ($(OS_NAME), Linux)
 		printf "\033[0;31m\n### Exported symbols missing the $(LIBVER_SYMBOL)_ namespace ###\033[0m\n" >&2; \
 		printf "%s\n" "$$leaked" >&2; \
 		printf "\nEach needs a '#define <name> GHOTIIO_AUDIO(<name>)' line in namespace.h.\n" >&2; \
-		printf "See CONVENTIONS.md section 4.\n" >&2; \
+		printf "Without it, two versions loaded into one process bind each other's symbols.\n" >&2; \
 		exit 1; \
 	fi
 	@unexported=$$(find include -name '*.h' -exec awk '/^#if DOXYGEN/{d=1} d==0 && /^[a-z_][A-Za-z0-9_ ]*\**[[:space:]]*gaud_[a-z0-9_]+[[:space:]]*\(/{print FILENAME": "$$0} /^#endif/{d=0}' {} + \
@@ -1243,7 +1241,6 @@ ifeq ($(OS_NAME), Linux)
 		printf "anything, so that the renames in namespace.h are already in effect. A\n" >&2; \
 		printf "header that skips it can name a type before that type has been renamed,\n" >&2; \
 		printf "producing two different types under one spelling.\n" >&2; \
-		printf "See CONVENTIONS.md section 4.\n" >&2; \
 		exit 1; \
 	fi
 	@badguards=$$(find include src -name '*.h' -exec awk 'FNR==1{d=0} !d && /^#ifndef/{print $$2; d=1}' {} + \
@@ -1819,10 +1816,10 @@ coverage: ## Build instrumented, run the tests, and report line coverage
 # clean. Nothing looks wrong. The contamination is latent in the objects: a
 # later plain `make` finds them newer than their sources, does not rebuild
 # them, and the first time it has any reason to RELINK it produces a .so with
-# three undefined gcov symbols. bootstrap.sh installs that, and every
+# three undefined gcov symbols. An install puts that in the prefix, and every
 # downstream library fails to link.
 #
-# That happened in the workspace, to a sibling. It broke the shared prefix for
+# That happened to a sibling library. It broke a shared prefix for
 # every library and was found by a second project failing to link, not by
 # anything in the library that caused it - measured afterwards: instrumented
 # object 3 gcov refs, the .so beside it 0, the same .so after a relink 3.
