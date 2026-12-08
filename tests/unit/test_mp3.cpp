@@ -55,6 +55,7 @@
 #include <ghoti.io/audio/audio.h>
 #include <ghoti.io/audio/codec_sdk.h>
 #include <gtest/gtest.h>
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <string>
@@ -1974,8 +1975,10 @@ TEST(Mp3Probe, AFrameAtTheStartIsCertainAndOneFurtherInIsNot) {
   EXPECT_EQ(gaud_stream_tell(stream), 0u);
   gaud_stream_destroy(stream);
 
-  std::vector<unsigned char> junked(1000u, 0x55u);
-  junked.insert(junked.end(), clean.begin(), clean.end());
+  /* Sized once and filled in place: appending to a full vector with
+     insert() draws a false -Warray-bounds from GCC 16 at -O1. */
+  std::vector<unsigned char> junked(1000u + clean.size(), 0x55u);
+  std::copy(clean.begin(), clean.end(), junked.begin() + 1000);
   GAUD_Stream * second = nullptr;
   ASSERT_EQ(gaud_stream_create_memory(junked.data(), junked.size(), &second),
       GAUD_OK);
