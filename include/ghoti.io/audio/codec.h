@@ -25,7 +25,7 @@
  * registers with.
  *
  * **This header is public on purpose, and that is a decision rather than an
- * accident of layout.** planning/audio.md 11.2 settled it. A codec that lives
+ * accident of layout.** A codec that lives
  * outside this repository - `audio-aac` is the first, and third parties may
  * write others - can only exist if the vtable it fills in and the registry it
  * hands itself to are both installed headers. `compress` works this way and
@@ -109,8 +109,7 @@ typedef enum {
 /**
  * @brief How good a codec's encoder is, as a value rather than as prose.
  *
- * planning/audio.md 11.3 decided that this library writes every format it
- * reads, and that a perceptual encoder may ship before it is competitive.
+ * A perceptual encoder may be included here before it is competitive.
  * That is only an acceptable bargain if a caller can *ask*. A sentence in a
  * README saying "non-competitive" is not something a program can act on, and
  * it is not something anybody reads at three in the morning.
@@ -312,8 +311,7 @@ typedef struct GAUD_Registry GAUD_Registry;
 /**
  * @brief The process-wide registry.
  *
- * One of the documented singletons CONVENTIONS.md section 5 permits, in the
- * same shape as cutil's thread registry and compress's method registry. It is
+ * A documented singleton, in the same shape as cutil's thread registry and compress's method registry. It is
  * what a codec's constructor registers into and what gaud_probe() consults
  * when given NULL.
  *

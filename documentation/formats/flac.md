@@ -34,8 +34,8 @@ Our encoder uses the format's fixed predictors - four integer differences
 It would also make this library's output depend on the host's floating
 point: an autocorrelation, a Levinson-Durbin recursion and a
 quantisation, every step of which can round differently on a different
-machine or a different compiler. `planning/audio.md` §11.1 promises that
-what this library writes is byte-identical across architectures, and
+machine or a different compiler. This library promises that what it writes
+is byte-identical across architectures, and
 `make check-golden` tests it. Fixed predictors keep that promise for the
 writer as well as the reader.
 
@@ -71,8 +71,8 @@ A CUESHEET block is parsed far enough to know whether its own counts add
 up, and then kept as a raw block and written back byte for byte. There is
 no public cue or chapter API.
 
-That is `planning/audio.md` §11.5's rule - a shape stays where it is
-until a second caller wants it - applied to a vocabulary rather than a
+The rule is that a shape stays where it is until a second caller wants
+it, applied to a vocabulary rather than a
 module. Chapters and cues have **four spellings** across the formats this
 library will reach: WAV's `cue `+`adtl`, FLAC's CUESHEET, MP4's
 `chpl`/`chap`, and Matroska's chapters. Designing one model from the
@@ -87,8 +87,8 @@ vouched for. It gets a diagnostic and is dropped.
 
 ## Cover art: the first scheme that states dimensions
 
-`planning/audio.md` §11.4 built a four-state picture status around a case
-that did not exist yet. FLAC's PICTURE block is that case: it is the only
+The four-state picture status needs a scheme that makes a claim to check.
+FLAC's PICTURE block is that case: it is the only
 cover-art carrier of the three that states width, height, depth and
 palette size, so it is the only one whose claim can be checked against
 its own payload, and the only one that can be found lying.

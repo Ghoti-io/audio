@@ -126,8 +126,8 @@ correct answer and two below the wrong one.
 **one least significant bit of 16** - the difference is 88 to 106 dB
 below the signal, which is the whole of what an integer decoder and a
 floating-point one can differ by. The gate does not stop at the
-difference, because there are four failures that a difference-only comparison cannot see: the frame count is asserted
-exactly before anything is compared, the absolute level of our own output
+difference, because there are four failures that a difference-only
+comparison cannot see: the frame count is asserted exactly before anything is compared, the absolute level of our own output
 is checked, the DC offset is checked, all of it per channel, and the
 whole gate is run against eight deliberately wrong versions of our own
 answer, every one of which it must reject.
