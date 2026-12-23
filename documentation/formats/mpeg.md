@@ -1,4 +1,4 @@
-# MPEG audio {#format_mpeg}
+# MPEG audio
 
 MPEG-1, MPEG-2 and MPEG-2.5 audio, Layers I, II and III - which is to say
 MP3 and the two layers nobody calls by name. **Read, in all three

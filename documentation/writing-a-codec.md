@@ -1,4 +1,4 @@
-# Writing a codec {#writing_a_codec}
+# Writing a codec
 
 This is a **compatibility contract**, not internal guidance. The codec
 interface in `<ghoti.io/audio/codec.h>` is installed, and codecs are expected

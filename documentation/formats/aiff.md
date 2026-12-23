@@ -1,4 +1,4 @@
-# AIFF and AIFF-C {#format_aiff}
+# AIFF and AIFF-C
 
 IFF rather than RIFF, so **big-endian**. The mirror image of WAV, which is
 why the library has both: each one's byte-swapping is dead code on the
@@ -14,7 +14,7 @@ the compression types `NONE` and `twos` (big-endian PCM), `sowt`
 **Coded samples.** `ulaw` and `alaw` (and SGI's `ULAW`/`ALAW`, accepted on
 read), and `ima4`, Apple's IMA ADPCM in 34-byte packets. Read and written,
 all decoding to ::GAUD_SAMPLE_S16 and reported by gaud_track_coding(). See
-\ref format_coding "the codings page".
+[the codings page](coding.md).
 
 **Write.** The same, as plain AIFF for integer samples and AIFF-C for float
 or any coding - because plain AIFF has no way to say a sample is not an
@@ -80,7 +80,7 @@ answer than saying no.
 - Any compressed AIFF-C payload. Refused by name; see above.
 - `MARK`, `INST`, `COMT`, `APPL` and the other chunks this library has no
   model for. Skipped by length. `NAME`, `AUTH`, `(c) `, `ANNO` and an `ID3 `
-  chunk are read and written; see \ref metadata.
+  chunk are read and written; see [Metadata](../metadata.md).
 - AIFF-C's `FVER` is written for float output and is not required on input,
   which is what every reader does in practice.
 

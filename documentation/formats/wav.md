@@ -1,4 +1,4 @@
-# WAV {#format_wav}
+# WAV
 
 RIFF/WAVE, plus RF64 and BW64. Little-endian throughout.
 
@@ -14,7 +14,7 @@ read as four gigabytes.
 **Coded samples.** `WAVE_FORMAT_MULAW` (0x0007), `WAVE_FORMAT_ALAW`
 (0x0006), `WAVE_FORMAT_IMA_ADPCM` (0x0011) and `WAVE_FORMAT_ADPCM` (0x0002),
 read and written. All four decode to ::GAUD_SAMPLE_S16 and are reported by
-gaud_track_coding(); see \ref format_coding "the codings page" for what each
+gaud_track_coding(); see [the codings page](coding.md) for what each
 one is. The `fact` chunk is read and written, and is the only record of a
 coded track's true length.
 
@@ -76,7 +76,7 @@ as a sample on the way back in.
   model for (`smpl`, `inst`, `iXML` and the rest). They are skipped by
   length - or, for an `adtl` list, kept raw - so they do not prevent a file
   from loading. `LIST`/`INFO`, `bext` and an `id3 ` chunk are read and
-  written; see \ref metadata.
+  written; see [Metadata](../metadata.md).
 
 ## Specification
 

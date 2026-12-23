@@ -1,4 +1,4 @@
-# FLAC {#format_flac}
+# FLAC
 
 RFC 9639, read and written, in both of its containers: the native stream
 and Ogg. The first codec in this library that is a codec - WAV and AIFF

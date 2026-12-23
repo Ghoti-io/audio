@@ -1,4 +1,4 @@
-# Opus {#format_opus}
+# Opus
 
 Opus in Ogg, as RFC 6716 and RFC 7845 define them, **read and decoded**.
 The codec is registered as `opus`, and ::GAUD_Sample_Coding spells it
@@ -41,8 +41,8 @@ reader comparing the byte to 1 would refuse every future minor revision
 of a format that promised they would keep working.
 
 **All three channel mapping families.** 0 is one or two channels; 1 is
-the Vorbis orders up to eight, so the permutation \ref format_vorbis
-"formats/vorbis.md" describes applies here too; 255 is channels with no
+the Vorbis orders up to eight, so the permutation the
+[Vorbis page](vorbis.md) describes applies here too; 255 is channels with no
 defined positions. 2 to 254 are reserved and refused, because guessing
 at speaker positions is worse than declining.
 

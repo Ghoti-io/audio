@@ -1,4 +1,4 @@
-# Metadata {#metadata}
+# Metadata
 
 Tags, the bytes underneath them, and cover art. `meta.h` is the API;
 this page is what the schemes do and where they disagree.

@@ -1,4 +1,4 @@
-# Vorbis {#format_vorbis}
+# Vorbis
 
 Vorbis I in Ogg, as the Xiph specification defines it. **Read and
 decoded.** The codec is registered as `vorbis`, and

@@ -1,4 +1,4 @@
-# Coded samples {#format_coding}
+# Coded samples
 
 Four codings that live inside WAV and AIFF-C without being either container's
 business: G.711 µ-law and A-law, and two ADPCM families. They are listed here
