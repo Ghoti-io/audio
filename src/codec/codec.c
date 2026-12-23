@@ -116,9 +116,9 @@ static bool codec_is_valid(const GAUD_Codec * codec) {
     }
   }
   // A codec that declares an encoder must say how good it is, and one that
-  // declares no encoder must not claim a tier. planning/audio.md 11.3 made
-  // the tier the machine-readable half of that promise; letting it go unset
-  // would put it straight back into prose.
+  // declares no encoder must not claim a tier. The tier is how a program
+  // learns how good an encoder is; letting it go unset would leave that in
+  // prose, where only a person can read it.
   bool encodes = (codec->capabilities & GAUD_CAP_ENCODE) != 0;
   if (encodes != (codec->encoder_tier != GAUD_ENCODER_NONE)) {
     return false;
