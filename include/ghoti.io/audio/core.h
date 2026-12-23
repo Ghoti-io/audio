@@ -145,8 +145,7 @@ typedef enum {
  *
  * Every parser takes one and `NULL` means the defaults. A field is a stated
  * promise, which is what makes the fuzzers meaningful: exceeding one returns
- * ::GAUD_ERR_LIMIT and never a truncated answer that parses. Two fields are not
- * checked by anything: `max_tracks` and `max_decoded_bytes`.
+ * ::GAUD_ERR_LIMIT and never a truncated answer that parses.
  *
  * Zero means "no limit" for none of these. Where a caller wants no cap, the
  * value to pass is the type's maximum, so that a zeroed struct is a refusal
@@ -154,8 +153,9 @@ typedef enum {
  * "I did not fill this in" are the same bit pattern and cannot be told apart.
  */
 typedef struct GAUD_Limits {
-  /** Tracks in one file. Not checked: every format read here gives a document
-   *  of one track. */
+  /** Tracks in one file. Checked by gaud_doc_load() on whatever document the
+   *  codec returns, so it holds for a codec you register too. Every format
+   *  read here gives one track, so a value of zero refuses every file. */
   uint32_t max_tracks;
   /** Channels in one track. */
   uint32_t max_channels;
@@ -165,9 +165,13 @@ typedef struct GAUD_Limits {
    *  decoded. This is the field that stops a four-byte header claiming a
    *  hundred-hour file. */
   uint64_t max_frames;
-  /** Bytes of decoded PCM. Not checked: no call decodes a whole track, and
-   *  gaud_decoder_read() fills a buffer the caller sized. Setting it has no
-   *  effect. */
+  /** Bytes a track decodes to, worked out from the frame count the container
+   *  states, the channel count and the sample format the decoder produces
+   *  (16-bit for a coded track). Like `max_frames` it is checked when the
+   *  document is loaded and not while decoding, and a track whose container
+   *  states no length is not checked. It is what a caller who allocates a
+   *  whole track from gaud_track_frames() sets to what it can afford; a
+   *  decoder reading in blocks needs the default. */
   uint64_t max_decoded_bytes;
   /** Bytes in one container element - a RIFF chunk, an MP4 box, an EBML
    *  element, an ID3 frame. */

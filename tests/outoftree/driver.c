@@ -81,6 +81,36 @@ int main(void) {
   CHECK(gaud_doc_load(NULL, stream, NULL, NULL, &doc) == GAUD_OK,
       "the core opened a document through the out-of-tree codec");
 
+  /* The limits that are about the document as a whole are enforced by the
+   * core on what the codec returned, so a codec nobody here wrote is held to
+   * them too: one track, and 10 stereo frames of 16 bits is 40 bytes. */
+  {
+    GAUD_Limits limits;
+    GAUD_Stream * again = NULL;
+    GAUD_Doc * refused = (GAUD_Doc *)1;
+    CHECK(gaud_stream_create_memory(file, sizeof(file), &again) == GAUD_OK,
+        "a second stream over it");
+    gaud_limits_default(&limits);
+    limits.max_tracks = 0;
+    CHECK(gaud_doc_load(NULL, again, &limits, NULL, &refused) == GAUD_ERR_LIMIT
+            && refused == (GAUD_Doc *)1,
+        "max_tracks of zero refuses an out-of-tree codec's document");
+    gaud_limits_default(&limits);
+    CHECK(gaud_stream_seek(again, 0, GAUD_SEEK_SET) == GAUD_OK, "rewound");
+    limits.max_decoded_bytes = 39;
+    CHECK(gaud_doc_load(NULL, again, &limits, NULL, &refused) == GAUD_ERR_LIMIT
+            && refused == (GAUD_Doc *)1,
+        "max_decoded_bytes one under the track's 40 refuses it");
+    CHECK(gaud_stream_seek(again, 0, GAUD_SEEK_SET) == GAUD_OK, "rewound");
+    limits.max_decoded_bytes = 40;
+    refused = NULL;
+    CHECK(gaud_doc_load(NULL, again, &limits, NULL, &refused) == GAUD_OK
+            && refused != NULL,
+        "and exactly 40 admits it");
+    gaud_doc_destroy(refused);
+    gaud_stream_destroy(again);
+  }
+
   GAUD_Track * track = gaud_doc_track(doc, 0);
   CHECK(gaud_track_sample_rate(track) == 44100
           && gaud_track_channels(track) == 2

@@ -135,9 +135,12 @@ void gaud_limits_default(GAUD_Limits * limits) {
       // ~31 hours at 96 kHz. A duration, not a byte count, because this is
       // what a container claims before anything is read.
       .max_frames = UINT64_C(10000000000),
-      // 2 GiB of PCM. Nothing consults this: the pull decoder is bounded by
-      // the caller's own buffer.
-      .max_decoded_bytes = UINT64_C(2) * 1024 * 1024 * 1024,
+      // 64 GiB of PCM: what max_frames' own ~31 hours come to at 96 kHz,
+      // stereo, 24 bits (64.3 GB). The pull decoder never holds a track, so
+      // a smaller default would refuse a long recording that streams
+      // perfectly well; a caller who sizes a buffer from the stated length
+      // sets this to what it can afford.
+      .max_decoded_bytes = UINT64_C(64) * 1024 * 1024 * 1024,
       .max_element_size = UINT64_C(256) * 1024 * 1024,
       .max_nesting_depth = 64u,
       .max_metadata_bytes = UINT64_C(64) * 1024 * 1024,

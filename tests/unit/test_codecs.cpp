@@ -399,6 +399,70 @@ TEST_F(Codecs, LimitsAreRefusalsRatherThanTruncations) {
   gaud_stream_destroy(s);
 }
 
+TEST_F(Codecs, TheTrackLimitRefusesAnyDocumentWhenZero) {
+  // Every format here is one track, so a limit of one admits all of them and
+  // a zeroed struct refuses all of them, as the header says it does.
+  GAUD_Limits limits;
+  for (uint32_t allowed : {0u, 1u}) {
+    GAUD_Stream * s = nullptr;
+    ASSERT_EQ(gaud_stream_create_file(
+                  Fixture("wav_s16_stereo_44100.wav").c_str(), &s),
+        GAUD_OK);
+    gaud_limits_default(&limits);
+    limits.max_tracks = allowed;
+    GAUD_Doc * doc = nullptr;
+    GAUD_Result r = gaud_doc_load(nullptr, s, &limits, nullptr, &doc);
+    if (allowed == 0u) {
+      EXPECT_EQ(r, GAUD_ERR_LIMIT);
+      EXPECT_EQ(doc, nullptr) << "nothing is written on a refusal";
+    }
+    else {
+      EXPECT_EQ(r, GAUD_OK);
+      EXPECT_NE(doc, nullptr);
+    }
+    gaud_doc_destroy(doc);
+    gaud_stream_destroy(s);
+  }
+}
+
+TEST_F(Codecs, TheDecodedBytesLimitIsExactAndInTheFormatTheDecoderProduces) {
+  // Bytes are the stated frames times the frame size of what comes out of the
+  // decoder: a 16-bit stereo file's 4, a 24-bit file's 6, and a companded file
+  // is decoded to 16-bit whatever the file spent on it.
+  struct Case {
+    const char * name;
+    uint32_t frame_bytes;
+  } cases[] = {
+      {"wav_s16_stereo_44100.wav", 4},
+      {"wav_s24_stereo_48000.wav", 6},
+      {"wav_ulaw_stereo_44100.wav", 4},
+      {"wav_u8_mono_22050.wav", 1},
+  };
+  for (const Case & c : cases) {
+    Loaded probe;
+    ASSERT_TRUE(Open(probe, c.name)) << c.name;
+    uint64_t frames = gaud_track_frames(probe.track());
+    ASSERT_NE(frames, UINT64_MAX) << c.name;
+    uint64_t bytes = frames * c.frame_bytes;
+    ASSERT_GT(bytes, 1u) << c.name;
+
+    for (uint64_t allowed : {bytes - 1u, bytes}) {
+      GAUD_Stream * s = nullptr;
+      ASSERT_EQ(gaud_stream_create_file(Fixture(c.name).c_str(), &s), GAUD_OK);
+      GAUD_Limits limits;
+      gaud_limits_default(&limits);
+      limits.max_decoded_bytes = allowed;
+      GAUD_Doc * doc = nullptr;
+      GAUD_Result r = gaud_doc_load(nullptr, s, &limits, nullptr, &doc);
+      EXPECT_EQ(r, allowed < bytes ? GAUD_ERR_LIMIT : GAUD_OK)
+          << c.name << " with " << allowed << " of " << bytes;
+      EXPECT_EQ(doc == nullptr, allowed < bytes) << c.name;
+      gaud_doc_destroy(doc);
+      gaud_stream_destroy(s);
+    }
+  }
+}
+
 TEST_F(Codecs, ATruncatedDataChunkIsReportedAndClamped) {
   // A download that stopped states the length it was going to have. A
   // decoder that believed it would return whatever followed in memory.

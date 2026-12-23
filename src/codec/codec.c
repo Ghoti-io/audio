@@ -33,6 +33,7 @@
 #include <ghoti.io/audio/codec.h>
 #include <ghoti.io/audio/codec_sdk.h>
 #include <ghoti.io/cutil/allocator.h>
+#include "../core/buffer_internal.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -288,6 +289,37 @@ bool gaud_codec_has(const GAUD_Codec * codec, size_t field_offset) {
   return field_offset < codec->size;
 }
 
+/* The two limits no one codec is placed to check, because they are about the
+ * document as a whole and every codec, this library's or a caller's, hands one
+ * back through gaud_doc_load(). A zeroed limit refuses everything, as the
+ * header says it does: a document has at least one track and one frame's
+ * worth of bytes to decode. A track whose length the container did not state
+ * has nothing to compare, the same as for ::GAUD_Limits::max_frames. */
+static GAUD_Result check_document_limits(
+    const GAUD_Doc * doc, const GAUD_Limits * limits) {
+  size_t count = gaud_doc_track_count(doc);
+  if (count > limits->max_tracks) {
+    return GAUD_ERR_LIMIT;
+  }
+  for (size_t i = 0; i < count; ++i) {
+    const GAUD_Track * track = gaud_doc_track(doc, i);
+    uint64_t frames = gaud_track_frames(track);
+    if (frames == UINT64_MAX || frames == 0) {
+      continue;
+    }
+    /* The bytes the decoder would put in buffers, in the format it puts them
+     * in: a coded track is decoded to 16-bit, a DSD one stays a bit a sample.
+     * Zero from the helper is its answer for an overflow. */
+    size_t bytes = frames > SIZE_MAX ? 0u
+        : gaud_buffer_bytes_for(gaud_track_format(track),
+              gaud_track_channels(track), (size_t)frames);
+    if (bytes == 0 || (uint64_t)bytes > limits->max_decoded_bytes) {
+      return GAUD_ERR_LIMIT;
+    }
+  }
+  return GAUD_OK;
+}
+
 GAUD_Result gaud_doc_load(GAUD_Registry * registry, GAUD_Stream * stream,
     const GAUD_Limits * limits, GAUD_Diagnostics * diagnostics,
     GAUD_Doc ** out_doc) {
@@ -332,5 +364,16 @@ GAUD_Result gaud_doc_load(GAUD_Registry * registry, GAUD_Stream * stream,
       return result;
     }
   }
-  return codec->open(codec, stream, &resolved, diagnostics, out_doc);
+  GAUD_Doc * doc = NULL;
+  result = codec->open(codec, stream, &resolved, diagnostics, &doc);
+  if (result != GAUD_OK) {
+    return result;
+  }
+  result = check_document_limits(doc, &resolved);
+  if (result != GAUD_OK) {
+    gaud_doc_destroy(doc);
+    return result;
+  }
+  *out_doc = doc;
+  return GAUD_OK;
 }
