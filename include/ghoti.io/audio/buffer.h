@@ -193,7 +193,7 @@ GAUD_API const char * gaud_channel_string(GAUD_Channel channel);
 
 /** @brief How samples of different channels sit relative to each other. */
 typedef enum {
-  /** Frame-major: L R L R L R. What every container in phase 1 stores. */
+  /** Frame-major: L R L R L R. What the PCM containers store. */
   GAUD_LAYOUT_INTERLEAVED = 0,
   /** Channel-major: L L L R R R. What a codec decoding per-channel produces. */
   GAUD_LAYOUT_PLANAR

@@ -49,9 +49,8 @@ Everything crossing the API is UTF-8, without exception.
 
 ID3v2 states its encoding per frame: `0` ISO-8859-1, `1` UTF-16 with a
 byte-order mark, `2` UTF-16BE, `3` UTF-8. All four are decoded.
-planning/audio.md 8 settled that this needs no new dependency: `unicode`
-has UTF-8 and codepoints but neither Latin-1 nor UTF-16, and depending on
-`text` for two short loops would drag in `chron`, `unicode` and `regex`.
+The library converts them itself. It is two short loops, which is not worth a
+dependency on another library.
 
 **RIFF `INFO` and AIFF's text chunks state no encoding at all.** The
 specifications predate Unicode and say "the file's code page". Measured:
@@ -68,7 +67,7 @@ this library's defect.
 
 ## Cover art, and the four states
 
-planning/audio.md 11.4. `GAUD_Picture` reports what the container
+`GAUD_Picture` reports what the container
 **stated** in every build, and what the bytes **are** only where `image`
 is linked. The two arms differ additively: a caller ignoring the verified
 fields gets correct answers either way.

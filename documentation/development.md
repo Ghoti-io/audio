@@ -13,12 +13,12 @@ line has not changed, a later `make` will not relink it for you.
 
 ## The gates
 
-`make test` runs `TEST_GATES` first: `check-symbols` and `check-aliasing`.
+`make test` runs the checks in the Makefile's `TEST_GATES` first: exported
+symbols, strict aliasing, the test files, the generated MP3 encoder tables and
+the sanitizer build.
 
-`check-fixtures` exists and is **not** in `TEST_GATES` yet. It refuses to run
-against a tree with no `tests/data`, which is correct - a gate that measures an
-empty set reports success, which is worse than no gate. It goes back into
-`TEST_GATES` in phase 1, with the first fixtures.
+`check-fixtures` refuses to run against a tree with no `tests/data`, because a
+gate that measures an empty set would report success.
 
 ## Both dependency arms
 

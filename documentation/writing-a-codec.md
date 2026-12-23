@@ -105,9 +105,10 @@ The interface grows by **appending to the end of `GAUD_Codec`** and bumping
 codec reporting a smaller `size` is one built against an older header of the
 same ABI version, and the library will not read past what it declared.
 
-Phase 0 defines identification only: name, capabilities, tier, magics and
-probe. **The decode and encode entry points arrive in phase 1**, appended, and
-that addition is exactly the case `size` exists to make safe.
+It has grown that way once. The first interface had identification only: name,
+capabilities, tier, magics and probe. The decode and encode entry points were
+appended to it, and a codec built without them still registers and probes. That
+is the case `size` exists to make safe.
 
 Expect the ABI version to move. `compress` has bumped its twice. Each bump is
 a recompile for every out-of-tree codec, which is the price of the interface

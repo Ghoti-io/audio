@@ -2,8 +2,7 @@
 
 Vorbis I in Ogg, as the Xiph specification defines it. **Read and
 decoded.** The codec is registered as `vorbis`, and
-::GAUD_Sample_Coding spells it `GAUD_CODING_VORBIS`. There is no encoder;
-phase 8 brings those.
+::GAUD_Sample_Coding spells it `GAUD_CODING_VORBIS`. There is no encoder.
 
 The decoder is integer throughout and produces **the same bytes on every
 architecture**, which `make check-golden` checks on two big-endian
@@ -74,7 +73,7 @@ difference when a long block is followed by a short one, which is how a
 stream that begins that way loses its first 448 frames to a decoder that
 drops them. No encoder here begins a stream that way, so the fixtures never
 showed it; a fixture rotated to begin at such a block did, against ffmpeg's
-count (see `notes/audio/vorbis.md`).
+count.
 
 **The length.** See below; it is the only interesting thing on this page.
 
@@ -94,9 +93,6 @@ begins with the tail of a packet unremarkable, and rules out the stream's
 last page as the anchor, since its position is the length and may be less
 than what it decodes to.
 
-**Writing.** Phase 8 brings the perceptual encoders with the two-gate
-harness their output needs.
-
 **Orders of floor 0 above sixty-four are not scored.** The references
 compute the curve's two products in single precision, and past about order
 sixty-four they overflow it; what comes out is not a reference. The decode
@@ -108,8 +104,7 @@ whose power of two is limited to 2^40 above and 2^-100 below, and a
 spectral line saturates at eight. A stream whose floor is louder than that
 is clipping in every decoder, and they disagree about how.
 
-**Writing.** Phase 8 brings the perceptual encoders with the two-gate
-harness their output needs.
+**Writing.** There is no Vorbis encoder.
 
 ## Floor type 0 and the parts no encoder writes
 

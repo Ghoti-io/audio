@@ -180,4 +180,4 @@ never enters.)
 | Bit depths outside 8/16/24/32 | No lossless sample format; a bit depth on ::GAUD_Track closes it. |
 | Variable-blocksize streams are read and never written | Nothing in the reference set writes one either, so the reading side is exercised only by hand-made fixtures. |
 | CUESHEET has no public model | Waiting for the second of its four spellings. |
-| FLAC in MP4 and Matroska | Phase 9. |
+| FLAC in MP4 and Matroska | There is no MP4 or Matroska reader. |

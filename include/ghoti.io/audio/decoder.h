@@ -229,8 +229,8 @@ GAUD_API void gaud_encode_params_default(GAUD_Encode_Params * params);
 /**
  * @brief Open an encoder that writes @p codec_name into @p stream.
  *
- * The stream must be writable, and for the formats in phase 1 it must also be
- * **seekable**: a RIFF or IFF header states the length of data that has not
+ * The stream must be writable, and it must also be
+ * **seekable**: a file header states the length of data that has not
  * been written yet, so the header is patched by gaud_encoder_finish(). A
  * non-seekable sink gets ::GAUD_ERR_UNSUPPORTED here rather than a file with
  * a wrong length in it.

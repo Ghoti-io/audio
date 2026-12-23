@@ -1,7 +1,7 @@
 # AIFF and AIFF-C {#format_aiff}
 
 IFF rather than RIFF, so **big-endian**. The mirror image of WAV, which is
-why both are in phase 1: each one's byte-swapping is dead code on the
+why the library has both: each one's byte-swapping is dead code on the
 architecture where the other's runs.
 
 ## What is implemented

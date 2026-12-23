@@ -50,11 +50,11 @@
  * what lets this interface grow without silently mis-reading a codec built
  * against an older header.
  *
- * **Phase 1 has now exercised that.** Phase 0 defined identification only;
+ * **It has grown that way once.** The first interface had identification only;
  * the decode and encode entry points below were appended to the end of the
  * struct, and ::GAUD_CODEC_ABI_VERSION **did not move**, because appending
  * changes the meaning of no existing field. A codec compiled against the
- * phase 0 header still registers, still probes, and reports the smaller
+ * first header still registers, still probes, and reports the smaller
  * `size`; the library consults gaud_codec_has() before reading anything past
  * what that codec declared, so the fields it never wrote are never read. Such
  * a codec cannot decode, and gaud_doc_load() says ::GAUD_ERR_UNSUPPORTED
@@ -279,9 +279,9 @@ struct GAUD_Codec {
   GAUD_Codec_Probe_Fn probe;
 
   /* ------------------------------------------------------------------
-   * Appended in phase 1. Everything above this line was present when a
-   * phase 0 codec was compiled, and `size` is how the library tells the
-   * two apart. Use gaud_codec_has() rather than reading these directly.
+   * Appended later. Everything above this line was present when a codec
+   * for the first interface was compiled, and `size` is how the library
+   * tells the two apart. Use gaud_codec_has() rather than reading these directly.
    * ------------------------------------------------------------------ */
 
   /** Parse a container and build its track list. See ::GAUD_Codec_Open_Fn. */
@@ -368,7 +368,7 @@ GAUD_API const GAUD_Codec * gaud_registry_find(
  * @param out_doc Receives the document. Written only on success.
  * @return ::GAUD_OK; ::GAUD_ERR_FORMAT when nothing recognised the bytes;
  *   ::GAUD_ERR_UNSUPPORTED when a codec recognised them but cannot open a
- *   document - which is what a codec registered against the phase 0 header
+ *   document - which is what a codec registered against the first header
  *   gets, and is why it is a distinct code from ::GAUD_ERR_FORMAT.
  */
 GAUD_API GAUD_Result gaud_doc_load(struct GAUD_Registry * registry,

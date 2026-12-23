@@ -127,9 +127,7 @@ AIFF-C specification, 1991.
 `make check-corpus` scores this library's decode of ffmpeg-generated fixtures
 against ffmpeg, sox and libsndfile. `make check-writer` requires every
 reference to read what this writes, and measures the SNR of the round trip
-against a stated floor per coding - which is
-planning/audio.md 11.3's two gates, exact and
-by-metric.
+against a stated floor per coding.
 
 Two things about the corpus are worth knowing, because both were wrong first:
 

@@ -65,9 +65,7 @@ typedef struct GAUD_Track GAUD_Track;
  * to look like a rounding error and large enough to hear as a click between
  * two tracks of one album.
  *
- * Phase 1's formats state none of this, so both fields are zero for WAV and
- * AIFF. The struct exists now because the alternative is retrofitting it into
- * every call that returns a duration.
+ * WAV and AIFF state none of this, so both fields are zero for them.
  */
 typedef struct {
   /** Frames to discard from the start before the recording begins. */

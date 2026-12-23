@@ -233,7 +233,7 @@ typedef enum {
  * @brief Whether a picture's stated dimensions were checked, and how it
  *   went.
  *
- * Four states and not three, which is planning/audio.md 11.4's point. "The
+ * Four states and not three. "The
  * container said nothing" and "this build cannot check" are different
  * facts, and collapsing them is the difference between *your build is
  * minimal* and *this file is corrupt*. Only FLAC's `PICTURE` block states

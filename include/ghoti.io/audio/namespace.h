@@ -109,7 +109,7 @@
 // Version.
 #define gaud_version_string GHOTIIO_AUDIO(gaud_version_string)
 
-// Phase 1 types.
+// Documents, tracks and codecs.
 #define GAUD_Buffer GHOTIIO_AUDIO(GAUD_Buffer)
 #define GAUD_Channel GHOTIIO_AUDIO(GAUD_Channel)
 #define GAUD_Channel_Layout GHOTIIO_AUDIO(GAUD_Channel_Layout)
@@ -250,7 +250,7 @@
 #define gaud_ops_peak GHOTIIO_AUDIO(gaud_ops_peak)
 #define gaud_ops_rms GHOTIIO_AUDIO(gaud_ops_rms)
 
-// Streams added in phase 1.
+// Streams.
 #define gaud_stream_create_file GHOTIIO_AUDIO(gaud_stream_create_file)
 #define gaud_stream_create_file_with_allocator \
   GHOTIIO_AUDIO(gaud_stream_create_file_with_allocator)

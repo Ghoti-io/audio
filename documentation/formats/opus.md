@@ -155,7 +155,7 @@ configurations, which would need the band tables and transforms built at
 run time. No container carries them and no encoder in common use makes
 them.
 
-**Writing.** Phase 8.
+**Writing.** There is no Opus encoder.
 
 ## The gates
 

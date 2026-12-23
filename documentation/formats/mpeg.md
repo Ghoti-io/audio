@@ -126,8 +126,7 @@ correct answer and two below the wrong one.
 **one least significant bit of 16** - the difference is 88 to 106 dB
 below the signal, which is the whole of what an integer decoder and a
 floating-point one can differ by. The gate does not stop at the
-difference, because planning/audio.md section 12 names four failures that
-a difference-only comparison cannot see: the frame count is asserted
+difference, because there are four failures that a difference-only comparison cannot see: the frame count is asserted
 exactly before anything is compared, the absolute level of our own output
 is checked, the DC offset is checked, all of it per channel, and the
 whole gate is run against eight deliberately wrong versions of our own
@@ -246,8 +245,8 @@ against ffmpeg with a measurement rather than an argument:
 `make mpeg-coverage` is not a gate. It counts which named arms of the
 decoder a corpus actually executes, because a differential that passes
 says nothing about how much of the decoder ran to produce it - which is
-the lesson phase 4 learned when a third of the FLAC decoder turned out
-never to have executed while every reference agreed byte for byte.
+the lesson of the FLAC decoder, a third of which turned out never to
+have executed while every reference agreed byte for byte.
 
 As of this writing it reaches 63 of 72 arms, and **nothing reachable is
 unreached.** Of the nine it does not: two are unreachable by construction
@@ -381,8 +380,8 @@ that could be 156, which on one machine was whatever followed it in memory.
   recording to be in the decode. Three deliberately broken files must be
   rejected.
 - `make check-mp3-quality` scores the encoder against LAME and Shine at the
-  same bit rate with a neurogram similarity - the core of ViSQOL, which is
-  the metric planning/audio.md 11.3 names. **It is not ViSQOL**: no pinned
+  same bit rate with a neurogram similarity - the core of ViSQOL, a
+  standard measure of audio quality. **It is not ViSQOL**: no pinned
   build could be had (it builds with Bazel, and the one PyPI wrapper
   downloads a binary from a model hub), so this is the same similarity index
   on a similar spectrogram, written from the published description. It

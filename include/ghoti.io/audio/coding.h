@@ -25,8 +25,8 @@
  * are once decoded.
  *
  * ::GAUD_Sample_Format answers "what is in the buffer". This answers "what
- * was in the file". For most of phase 1 the two were the same question -
- * PCM is stored as it is used - but WAV and AIFF-C both carry codings that
+ * was in the file". For plain PCM the two are the same question, because it
+ * is stored as it is used. But WAV and AIFF-C both carry codings that
  * decode *to* PCM without being it: G.711 companding, and two ADPCM
  * families. A µ-law file's samples are ::GAUD_SAMPLE_S16 in every buffer
  * this library hands out, and ::GAUD_CODING_G711_ULAW in the file.
@@ -39,8 +39,8 @@
  * would lose the distinction on a round trip.
  *
  * A zeroed ::GAUD_Encode_Params or ::GAUD_Track_Desc therefore means
- * ::GAUD_CODING_PCM, which is the behaviour every phase 1 caller already
- * has.
+ * ::GAUD_CODING_PCM, so a caller that never sets a coding gets
+ * plain samples.
  */
 
 #ifndef GHOTI_IO_GAUD_CODING_H
@@ -89,9 +89,8 @@ typedef enum {
    * representation**, and the first whose decoded format is not fixed: a
    * FLAC stream is 8, 16, 24 or 32 bits and the track says which. It is a
    * coding rather than only a codec name because the bitstream outlives
-   * its container - it is carried natively, in Ogg from phase 4, and in
-   * MP4 and Matroska later, and a caller asking "what is in this track"
-   * wants one answer for all four.
+   * its container - it is carried natively and in Ogg, and a caller
+   * asking "what is in this track" wants one answer for both.
    */
   GAUD_CODING_FLAC,
   /**
@@ -191,10 +190,8 @@ GAUD_API bool gaud_sample_coding_is_pcm(GAUD_Sample_Coding coding);
  * answer and this returns ::GAUD_SAMPLE_FORMAT_COUNT, which is not a
  * format. The two reach it from opposite directions - PCM is not coded at
  * all, and FLAC is coded but carries its own bit depth - and in both cases
- * the track is what to ask. Phase 4 is where this stopped being "every
- * coded value answers S16"; a caller that had hard-coded that assumption
- * would be wrong about FLAC, so the contract says it out loud rather than
- * leaving the new value to surprise it.
+ * the track is what to ask. A caller that assumes every coded value answers
+ * ::GAUD_SAMPLE_S16 is wrong about FLAC.
  */
 GAUD_API GAUD_Sample_Format gaud_sample_coding_format(
     GAUD_Sample_Coding coding);
