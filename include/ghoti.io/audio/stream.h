@@ -24,9 +24,7 @@
  * The byte stream every container is read through.
  *
  * One path for a file, a memory buffer and a fuzz harness's bytes, so that
- * all three exercise the same code. CONVENTIONS.md section 5 names the
- * minimum surface; this library needs one thing beyond it from the start,
- * which is that a stream may not be seekable. A pipe is an ordinary way to
+ * all three exercise the same code. A stream may not be seekable. A pipe is an ordinary way to
  * receive audio, and a container parser that assumes it can seek is one that
  * has to be rewritten the first time somebody pipes a file into it.
  *

@@ -58,7 +58,6 @@ GAUD_API void gaud_flac_register(void);
 /** @brief Register FLAC carried in Ogg pages. */
 GAUD_API void gaud_ogg_flac_register(void);
 
-/** @brief Register every codec this library ships with. */
 /**
  * @brief Register the bare MPEG audio codec: Layer I, II and III.
  *
@@ -72,22 +71,20 @@ GAUD_API void gaud_mp3_register(void);
 /**
  * @brief Register Vorbis in Ogg (Vorbis I).
  *
- * Reads what the stream says about itself - channels, sample rate, block
- * sizes, tags, and the length its last page's granule position states -
- * and does not yet decode it. The codec declares
- * ::GAUD_CAP_METADATA_READ and not ::GAUD_CAP_DECODE, so a caller that
- * asks for a decoder is told ::GAUD_ERR_UNSUPPORTED rather than finding
- * out from documentation.
+ * Decodes the stream, and reads what it says about itself: channels, sample
+ * rate, block sizes, tags, and the length its last page's granule position
+ * states. It does not encode: the codec declares ::GAUD_CAP_DECODE and
+ * ::GAUD_CAP_METADATA_READ, and not ::GAUD_CAP_ENCODE.
  */
 GAUD_API void gaud_vorbis_register(void);
 
 /**
  * @brief Register Opus in Ogg (RFC 6716 and RFC 7845).
  *
- * Reads what the stream says about itself - the channel count, the tags,
- * and the length, which is the last page's granule position minus the
- * pre-skip the format states - and does not yet decode it. The codec
- * declares ::GAUD_CAP_METADATA_READ and not ::GAUD_CAP_DECODE.
+ * Decodes the stream, and reads what it says about itself: the channel count,
+ * the tags, and the length, which is the last page's granule position minus
+ * the pre-skip the format states. It does not encode: the codec declares
+ * ::GAUD_CAP_DECODE and ::GAUD_CAP_METADATA_READ, and not ::GAUD_CAP_ENCODE.
  *
  * The sample rate reported is always 48,000, which is the format's
  * decision: a decoder may output at any of five rates and the rate in
@@ -95,6 +92,7 @@ GAUD_API void gaud_vorbis_register(void);
  */
 GAUD_API void gaud_opus_register(void);
 
+/** @brief Register every codec this library ships with. */
 GAUD_API void gaud_register_builtin_codecs(void);
 
 #ifdef __cplusplus

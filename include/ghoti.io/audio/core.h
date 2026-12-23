@@ -42,9 +42,8 @@ extern "C" {
 /**
  * @brief Result code for audio library operations.
  *
- * The vocabulary is CONVENTIONS.md section 5's, unchanged. Nothing is added
- * to it without a reason, and no call reports a limit by silently truncating
- * instead of returning ::GAUD_ERR_LIMIT.
+ * No call answers an exceeded limit by silently truncating instead of
+ * returning ::GAUD_ERR_LIMIT.
  */
 typedef enum {
   GAUD_OK = 0,          ///< Operation succeeded.
@@ -146,7 +145,8 @@ typedef enum {
  *
  * Every parser takes one and `NULL` means the defaults. A field is a stated
  * promise, which is what makes the fuzzers meaningful: exceeding one returns
- * ::GAUD_ERR_LIMIT and never a truncated answer that parses.
+ * ::GAUD_ERR_LIMIT and never a truncated answer that parses. Two fields are not
+ * checked by anything: `max_tracks` and `max_decoded_bytes`.
  *
  * Zero means "no limit" for none of these. Where a caller wants no cap, the
  * value to pass is the type's maximum, so that a zeroed struct is a refusal
@@ -154,7 +154,8 @@ typedef enum {
  * "I did not fill this in" are the same bit pattern and cannot be told apart.
  */
 typedef struct GAUD_Limits {
-  /** Tracks in one file. MP4 and Matroska can carry several. */
+  /** Tracks in one file. Not checked: every format read here gives a document
+   *  of one track. */
   uint32_t max_tracks;
   /** Channels in one track. */
   uint32_t max_channels;
@@ -164,7 +165,9 @@ typedef struct GAUD_Limits {
    *  decoded. This is the field that stops a four-byte header claiming a
    *  hundred-hour file. */
   uint64_t max_frames;
-  /** Bytes of PCM gaud_track_decode_all() may allocate. */
+  /** Bytes of decoded PCM. Not checked: no call decodes a whole track, and
+   *  gaud_decoder_read() fills a buffer the caller sized. Setting it has no
+   *  effect. */
   uint64_t max_decoded_bytes;
   /** Bytes in one container element - a RIFF chunk, an MP4 box, an EBML
    *  element, an ID3 frame. */

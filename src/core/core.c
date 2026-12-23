@@ -135,8 +135,8 @@ void gaud_limits_default(GAUD_Limits * limits) {
       // ~31 hours at 96 kHz. A duration, not a byte count, because this is
       // what a container claims before anything is read.
       .max_frames = UINT64_C(10000000000),
-      // 2 GiB of PCM. Only gaud_track_decode_all() consults this; the pull
-      // decoder is bounded by the caller's own buffer.
+      // 2 GiB of PCM. Nothing consults this: the pull decoder is bounded by
+      // the caller's own buffer.
       .max_decoded_bytes = UINT64_C(2) * 1024 * 1024 * 1024,
       .max_element_size = UINT64_C(256) * 1024 * 1024,
       .max_nesting_depth = 64u,

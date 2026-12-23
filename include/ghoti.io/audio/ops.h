@@ -31,8 +31,8 @@
  *
  * ### These are floating point and promise nothing about being identical
  *
- * planning/audio.md 11.1 promises that the *decoders* produce byte-identical
- * PCM on every platform, gated across architectures. **That promise does not
+ * The *decoders* use integer arithmetic and produce the same sample values on
+ * every platform, which the tests check across architectures. **That does not
  * extend here.** Resampling and loudness are float, and two machines may
  * differ in the last bit. The two numerical contracts live in one library and
  * this paragraph is the boundary between them.
@@ -165,8 +165,8 @@ GAUD_API GAUD_Result gaud_ops_convert_sample_layout(
  * Not a conversion, but it belongs with them: it is what a caller uses to
  * decide whether a narrowing conversion is going to clip, and it is what a
  * test uses to tell a decode that is 6 dB down from a decode that is right.
- * planning/audio.md 12 names measuring the absolute level, rather than only
- * a difference, as the thing that catches a uniformly quiet decoder.
+ * Measuring the absolute level, rather than only a difference, is what
+ * catches a uniformly quiet decoder.
  *
  * @param buffer The buffer.
  * @param out_peak Receives 0.0 for silence, 1.0 for full scale, and more than

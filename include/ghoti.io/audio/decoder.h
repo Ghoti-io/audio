@@ -28,9 +28,8 @@
  * `image` can hand back a whole picture because a picture's size is bounded
  * by dimensions its header states. Audio has no such bound that is any use:
  * an hour of 96 kHz 24-bit stereo is about 2 GB of PCM and a three-minute CD
- * track is 31 MB. There is no `gaud_track_decode_all()` that is safe to call
- * on an arbitrary file, and a ::GAUD_Limits field capping it only moves the
- * failure to a different line.
+ * track is 31 MB. A call that decoded a whole track into memory would not be
+ * safe on an arbitrary file, so there is none.
  *
  * So gaud_doc_load() parses the container and decodes nothing, and samples
  * come from here a block at a time, into a buffer the caller sized.
@@ -124,7 +123,7 @@ GAUD_API GAUD_Result gaud_decoder_buffer_create(const GAUD_Decoder * decoder,
  * @param decoder The decoder.
  * @param frame The frame wanted, counted from the start of the track.
  * @param out_landed Receives the frame the next read will actually return.
- *   For a format with no inter-frame state - every format in phase 1 - this
+ *   For a format with no inter-frame state, such as PCM, this
  *   equals @p frame. It is not optional, because a caller that ignored it
  *   would be assuming something only some codecs make true.
  * @return ::GAUD_OK, ::GAUD_ERR_INVALID for a frame past the end,
